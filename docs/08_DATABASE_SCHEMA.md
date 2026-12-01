@@ -79,6 +79,17 @@ erDiagram
 
 ---
 
-## 3. Các Bảng Kế Thừa Cũ (Bảo Lưu Lịch Sử)
+## 3. Các Bảng AI Dự Báo & Đề Xuất Nhập Kho (Mới Bổ Sung)
+
+### 10. `ai_demo_daily_sales`
+- Lưu trữ tập dữ liệu mô phỏng có kiểm soát (`data_source = 'demo_simulated'`), tách biệt hoàn toàn với bảng `orders` thật: `id`, `product_id`, `sale_date`, `quantity_sold`, `selling_price`, `discount_amount`, `discount_rate`, `is_promotion`, `data_source`, `timestamps`.
+
+### 11. `ai_forecast_runs` & `ai_forecast_results`
+- `ai_forecast_runs`: Nhật ký các phiên huấn luyện XGBoost và chạy dự báo (`run_code`, `model_version`, `model_algorithm`, `forecast_type`, `forecast_days`, `training_data_source`, `data_start_date`, `data_end_date`, `total_records`, `total_products`, `status`, `metrics`, `triggered_by`).
+- `ai_forecast_results`: Kết quả dự báo chi tiết từng ngày theo sản phẩm (`forecast_run_id`, `product_id`, `forecast_date`, `horizon_day`, `predicted_quantity`, `actual_quantity`, `lower_bound`, `upper_bound`, `confidence_note`).
+
+---
+
+## 4. Các Bảng Kế Thừa Cũ (Bảo Lưu Lịch Sử)
 Các bảng `warehouses`, `inventory_stocks`, `stock_receipts`, `stock_receipt_items`, `stock_transactions` được **giữ nguyên trong database** nhằm bảo lưu dữ liệu ban đầu, không bị xóa và không gây ảnh hưởng tới hoạt động của module tồn kho mới.
 

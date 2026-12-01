@@ -1,10 +1,12 @@
 # TechStore – Hệ Thống Thương Mại Điện Tử Máy Tính & Gaming Gear
 
-[![Tests](https://img.shields.io/badge/PHPUnit-26%20Passed-success?style=flat-square&logo=php)](docs/09_TESTING_AND_DEVELOPER_GUIDE.md)
+[![Laravel Tests](https://img.shields.io/badge/PHPUnit-117%20Passed-success?style=flat-square&logo=php)](docs/09_TESTING_AND_DEVELOPER_GUIDE.md)
+[![Python AI Tests](https://img.shields.io/badge/Pytest-13%20Passed-success?style=flat-square&logo=python)](ai-service/README.md)
 [![Code Style](https://img.shields.io/badge/Code%20Style-PSR--12%20(Pint)-blue?style=flat-square)](docs/09_TESTING_AND_DEVELOPER_GUIDE.md)
-[![Framework](https://img.shields.io/badge/Laravel-12.x-red?style=flat-square&logo=laravel)](https://laravel.com)
+[![Framework](https://img.shields.io/badge/Laravel-13.x-red?style=flat-square&logo=laravel)](https://laravel.com)
+[![AI Engine](https://img.shields.io/badge/AI-FastAPI%20%2B%20XGBoost-059669?style=flat-square&logo=fastapi)](docs/10_AI_DEMAND_FORECASTING.md)
 [![PHP](https://img.shields.io/badge/PHP-8.3%2B-indigo?style=flat-square&logo=php)](https://php.net)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.x-38bdf8?style=flat-square&logo=tailwindcss)](https://tailwindcss.com)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.x-38bdf8?style=flat-square&logo=tailwindcss)](https://tailwindcss.com)
 
 **TechStore** là nền tảng thương mại điện tử chuyên cung cấp thiết bị công nghệ: Laptop Gaming cao cấp, PC Master Builder, Linh kiện phần cứng và Phụ kiện Gaming Gear. Dự án được thiết kế theo kiến trúc chuẩn mực của Laravel 12, tối ưu hóa tối đa cho các đồ án tốt nghiệp chuyên ngành CNTT / Thương mại điện tử và dễ dàng tích hợp, phát triển cùng các trợ lý AI.
 
@@ -26,6 +28,11 @@ Toàn bộ nghiệp vụ của hệ thống đã được phân tích và văn b
 | 📊 [**07. Dashboard & Thống Kê**](docs/07_ADMIN_DASHBOARD_AND_ANALYTICS.md) | Biểu đồ doanh thu 12 tháng, Cơ cấu trạng thái đơn hàng (Chart.js), Cảnh báo kho sắp hết. |
 | 🗄️ [**08. Cơ Sở Dữ Liệu & ERD**](docs/08_DATABASE_SCHEMA.md) | Sơ đồ thực thể quan hệ (Mermaid ERD), danh sách bảng và ràng buộc khóa ngoại an toàn. |
 | 🛠️ [**09. Hướng Dẫn Phát Triển**](docs/09_TESTING_AND_DEVELOPER_GUIDE.md) | Chạy kiểm thử PHPUnit, chuẩn hóa Laravel Pint, các quy tắc an toàn bắt buộc khi AI làm việc. |
+| 🤖 [**10. AI Dự Báo & Nhập Kho**](docs/10_AI_DEMAND_FORECASTING.md) | Kiến trúc Python FastAPI + XGBoost, 22 đặc trưng chuỗi thời gian & công thức đề xuất nhập kho. |
+| 📈 [**11. Đánh Giá Mô Hình AI**](docs/11_AI_MODEL_EVALUATION.md) | Chia tập theo thời gian, MAE/RMSE/Safe MAPE/WAPE và đối chiếu Baseline MA-7/Lag-7. |
+| 🚀 [**12. Triển Khai & Demo AI**](docs/12_AI_SERVICE_DEPLOYMENT.md) | Cấu hình `.env`, chạy local Laravel + Python FastAPI và kịch bản bảo vệ đồ án. |
+| 🔌 [**13. Tài Liệu API AI**](docs/13_AI_API_REFERENCE.md) | Chi tiết các endpoint FastAPI `/health`, `/api/v1/*` và xác thực nội bộ `X-AI-Service-Token`. |
+| 💡 [**14. Nghiệp Vụ AI Dự Báo**](docs/14_NGHIEP_VU_AI_DU_BAO.md) | Phân tích bài toán thực tế, 6 quy tắc nghiệp vụ, ví dụ tính toán nhập kho bằng số thật & cẩm nang hỏi đáp bảo vệ đồ án. |
 
 ---
 
@@ -90,26 +97,34 @@ php artisan db:seed
 
 # 6. Khởi động Web Server
 php artisan serve
+# 7. Khởi động Python AI Service (Terminal riêng)
+cd ai-service
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
 ```
 
 Truy cập website tại: `http://127.0.0.1:8000`  
-Truy cập trang Quản trị tại: `http://127.0.0.1:8000/admin`  
+Truy cập trang Quản trị tại: `http://127.0.0.1:8000/admin` (mục **AI Dự Báo** trên sidebar)  
 - **Tài khoản Admin mặc định:** `admin@techstore.vn` / Mật khẩu: `password123`
 
 ---
 
 ## 🧪 CHẠY KIỂM THỬ TỰ ĐỘNG (AUTOMATED TESTING)
 
-Dự án có sẵn bộ Feature Test bao phủ toàn diện mọi kịch bản vận hành:
+Dự án có bộ kiểm thử tự động toàn diện cho cả **Laravel (PHPUnit)** và **Python AI Service (Pytest)**:
 ```bash
-# Chạy bộ test tính năng thương mại điện tử
-php artisan test tests/Feature/EcommerceWorkflowTest.php --compact
+# Chạy toàn bộ test suite Laravel (117/117 Tests Passed)
+php vendor/bin/phpunit
 
-# Chạy toàn bộ test suite (26/26 Tests Passed)
-php artisan test --compact
+# Kiểm tra chuẩn mã nguồn PSR-12
+php vendor/bin/pint --test
 
-# Kiểm tra và định dạng chuẩn mã nguồn PSR-12
-vendor/bin/pint --format agent
+# Chạy toàn bộ test suite Python AI (13/13 Tests Passed)
+cd ai-service
+.\.venv\Scripts\pytest -v
 ```
 
 ---

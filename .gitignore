@@ -27,3 +27,14 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/ai-service/.venv
+/ai-service/venv
+/ai-service/__pycache__
+**/__pycache__/
+*.py[cod]
+/ai-service/.pytest_cache
+/ai-service/.env
+/ai-service/app/models/*.joblib
+/ai-service/app/models/*.json
+/ai-service/app/models/*.pkl
+/storage/app/ai_inventory_policy.json

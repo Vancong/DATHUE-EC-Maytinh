@@ -1,0 +1,26 @@
+services:
+  techstore-ai:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: techstore-ai-service
+    ports:
+      - "8001:8001"
+    environment:
+      AI_APP_NAME: "TechStore AI Forecasting Service"
+      AI_APP_ENV: "local"
+      AI_HOST: "0.0.0.0"
+      AI_PORT: "8001"
+      AI_SERVICE_TOKEN: "${AI_SERVICE_TOKEN:-techstore-internal-ai-secret-token-2026}"
+      AI_ALLOWED_ORIGINS: "http://127.0.0.1:8000,http://localhost:8000"
+      DB_CONNECTION: "mysql"
+      DB_HOST: "${AI_DOCKER_DB_HOST:-host.docker.internal}"
+      DB_PORT: "${DB_PORT:-3306}"
+      DB_DATABASE: "${DB_DATABASE:-techstore}"
+      DB_USERNAME: "${DB_USERNAME:-root}"
+      DB_PASSWORD: "${DB_PASSWORD:-}"
+    volumes:
+      - ./ai-service/app/models:/app/app/models
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

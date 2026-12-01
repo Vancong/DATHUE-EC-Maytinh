@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAccountController;
+use App\Http\Controllers\Admin\AIForecastController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
@@ -125,4 +126,17 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     Route::get('accounts/create', [AdminAccountController::class, 'create'])->name('accounts.create');
     Route::post('accounts', [AdminAccountController::class, 'store'])->name('accounts.store');
     Route::post('accounts/{admin}/toggle-active', [AdminAccountController::class, 'toggleActive'])->name('accounts.toggle-active');
+
+    // AI Demand Forecasting & Inventory Recommendation
+    Route::prefix('ai')->name('ai.')->group(function (): void {
+        Route::get('/', [AIForecastController::class, 'index'])->name('dashboard');
+        Route::post('/train', [AIForecastController::class, 'train'])->name('train');
+        Route::post('/batch', [AIForecastController::class, 'runBatch'])->name('batch');
+        Route::get('/forecast', [AIForecastController::class, 'show'])->name('forecast');
+        Route::post('/forecast/predict', [AIForecastController::class, 'predictSingle'])->name('forecast.predict');
+        Route::get('/recommendations', [AIForecastController::class, 'recommendations'])->name('recommendations');
+        Route::post('/recommendations/policy', [AIForecastController::class, 'updatePolicy'])->name('recommendations.policy');
+        Route::get('/evaluation', [AIForecastController::class, 'evaluation'])->name('evaluation');
+        Route::get('/history', [AIForecastController::class, 'history'])->name('history');
+    });
 });

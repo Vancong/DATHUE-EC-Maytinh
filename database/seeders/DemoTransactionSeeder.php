@@ -6,6 +6,7 @@ use App\Models\InventoryStock;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\ProductStockImport;
 use App\Models\Review;
 use App\Models\StockReceipt;
 use App\Models\StockReceiptItem;
@@ -15,13 +16,14 @@ use App\Models\User;
 use App\Models\Warehouse;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class DemoTransactionSeeder extends Seeder
 {
     public function run(): void
     {
         $admin = User::where('role', 'admin')->first();
-        $customers = User::where('role', 'customer')->get();
+        $customers = User::where('role', 'customer')->orderBy('id')->limit(5)->get();
         $customerDefault = $customers->first();
 
         $warehouseHcm = Warehouse::where('code', 'WH-HCM-01')->first() ?? Warehouse::first();
@@ -35,20 +37,26 @@ class DemoTransactionSeeder extends Seeder
         }
 
         // Clean previous demo transactions if re-running
-        Order::query()->delete();
+        Order::withTrashed()->forceDelete();
         StockReceipt::query()->delete();
         StockTransaction::query()->delete();
+        ProductStockImport::query()->delete();
         Review::query()->delete();
 
         // Reset reserved quantities
         InventoryStock::query()->update(['reserved_quantity' => 0]);
+
+        $yesterdayEnd = Carbon::yesterday()->endOfDay();
 
         // =========================================================================
         // 1. PHIẾU NHẬP KHO LỊCH SỬ (CONFIRMED) & PHIẾU CHỜ DUYỆT (DRAFT)
         // =========================================================================
 
         // Phiếu 1: Nhập hàng đợt 1 từ FPT Synnex (Tháng 2) - Đã xác nhận
-        $dateReceipt1 = Carbon::create(date('Y'), 2, 10, 9, 30, 0);
+        $dateReceipt1 = Carbon::create((int) date('Y'), 2, 10, 9, 30, 0);
+        if ($dateReceipt1->greaterThan($yesterdayEnd)) {
+            $dateReceipt1->subYear();
+        }
         $receipt1 = StockReceipt::create([
             'receipt_code' => 'PN-'.$dateReceipt1->format('Ymd').'-001',
             'supplier_id' => $supplierFpt->id,
@@ -113,7 +121,10 @@ class DemoTransactionSeeder extends Seeder
         $receipt1->update(['total_amount' => $receipt1Total]);
 
         // Phiếu 2: Nhập hàng linh kiện & màn hình từ Digiworld (Tháng 5) - Đã xác nhận
-        $dateReceipt2 = Carbon::create(date('Y'), 5, 18, 14, 0, 0);
+        $dateReceipt2 = Carbon::create((int) date('Y'), 5, 18, 14, 0, 0);
+        if ($dateReceipt2->greaterThan($yesterdayEnd)) {
+            $dateReceipt2->subYear();
+        }
         $receipt2 = StockReceipt::create([
             'receipt_code' => 'PN-'.$dateReceipt2->format('Ymd').'-002',
             'supplier_id' => $supplierDgw->id,
@@ -358,12 +369,12 @@ class DemoTransactionSeeder extends Seeder
                 'discount' => 0,
                 'note' => 'Khách hẹn lấy tại showroom hoặc nhận COD vào ngày mai',
             ],
-            // Đơn 17: Mới đặt chờ duyệt (Pending, Unpaid - Giữ chỗ tồn kho)
+            // Đơn 17: Đã xác nhận giữ chỗ tồn kho (Confirmed, Unpaid - Giữ chỗ tồn kho)
             [
                 'month' => 11, 'day' => 9,
                 'customer_idx' => 1,
                 'items' => [['MBP-16-M3MAX', 1]],
-                'status' => 'pending', 'payment_status' => 'unpaid',
+                'status' => 'confirmed', 'payment_status' => 'unpaid',
                 'discount' => 1000000,
                 'note' => 'Khách đặt qua điện thoại, chờ điện thoại xác nhận đơn hàng',
             ],
@@ -378,12 +389,16 @@ class DemoTransactionSeeder extends Seeder
             ],
         ];
 
+        mt_srand(20261109);
         $currentYear = (int) date('Y');
         $createdOrders = [];
 
         foreach ($orderTemplates as $idx => $tmpl) {
             $customer = $customers[$tmpl['customer_idx'] % $customers->count()] ?? $customerDefault;
-            $orderDate = Carbon::create($currentYear, $tmpl['month'], $tmpl['day'], rand(8, 18), rand(10, 50), 0);
+            $orderDate = Carbon::create($currentYear, $tmpl['month'], $tmpl['day'], mt_rand(8, 18), mt_rand(10, 50), 0);
+            if ($orderDate->greaterThan($yesterdayEnd)) {
+                $orderDate->subYear();
+            }
 
             $orderCode = sprintf('ORD-%s-%04d', $orderDate->format('Ymd'), $idx + 101);
 
@@ -427,6 +442,7 @@ class DemoTransactionSeeder extends Seeder
                 'payment_method' => 'cod',
                 'payment_status' => $tmpl['payment_status'],
                 'order_status' => $tmpl['status'],
+                'inventory_settled' => in_array($tmpl['status'], ['delivered', 'cancelled'], true),
                 'created_at' => $orderDate,
                 'updated_at' => $tmpl['status'] === 'delivered' ? $orderDate->copy()->addDays(2) : $orderDate,
             ]);
@@ -564,6 +580,68 @@ class DemoTransactionSeeder extends Seeder
                 'status' => 'approved',
                 'created_at' => $order ? $order->created_at->addDays(3) : now()->subDays(10),
                 'updated_at' => $order ? $order->created_at->addDays(3) : now()->subDays(10),
+            ]);
+        }
+
+        // =========================================================================
+        // 4. PHIẾU NHẬP KHO TRỰC TIẾP (PRODUCT_STOCK_IMPORTS) & ĐỒNG BỘ STOCK_QUANTITY
+        // =========================================================================
+
+        $dellMonitor = $products->where('sku', 'MON-DELL-U2724DE')->first();
+        if ($dellMonitor && $supplierDgw) {
+            $importDate = Carbon::create($currentYear, 11, 9, 15, 5, 47);
+            if ($importDate->greaterThan($yesterdayEnd)) {
+                $importDate->subYear();
+            }
+
+            ProductStockImport::create([
+                'product_id' => $dellMonitor->id,
+                'supplier_id' => $supplierDgw->id,
+                'quantity' => 10,
+                'note' => 'Nhập bổ sung lô màn hình đồ họa Dell UltraSharp đợt 1',
+                'created_by' => $admin->id,
+                'created_at' => $importDate,
+                'updated_at' => $importDate,
+            ]);
+
+            ProductStockImport::create([
+                'product_id' => $dellMonitor->id,
+                'supplier_id' => $supplierDgw->id,
+                'quantity' => 10,
+                'note' => 'Nhập bổ sung lô màn hình đồ họa Dell UltraSharp đợt 2',
+                'created_by' => $admin->id,
+                'created_at' => $importDate->copy()->addSeconds(8),
+                'updated_at' => $importDate->copy()->addSeconds(8),
+            ]);
+        }
+
+        // Synchronize products.stock_quantity and sold_quantity accurately
+        $warehouseBalances = DB::table('inventory_stocks')
+            ->select('product_id', DB::raw('SUM(CASE WHEN quantity > reserved_quantity THEN quantity - reserved_quantity ELSE 0 END) as available_qty'))
+            ->groupBy('product_id')
+            ->pluck('available_qty', 'product_id');
+
+        $directImports = DB::table('product_stock_imports')
+            ->select('product_id', DB::raw('SUM(quantity) as imported_qty'))
+            ->groupBy('product_id')
+            ->pluck('imported_qty', 'product_id');
+
+        $deliveredSold = DB::table('order_items as oi')
+            ->join('orders as o', 'o.id', '=', 'oi.order_id')
+            ->where('o.order_status', 'delivered')
+            ->whereNull('o.deleted_at')
+            ->select('oi.product_id', DB::raw('SUM(oi.quantity) as sold_qty'))
+            ->groupBy('oi.product_id')
+            ->pluck('sold_qty', 'product_id');
+
+        foreach ($products as $prod) {
+            $shelfStock = (int) ($warehouseBalances[$prod->id] ?? 0) + (int) ($directImports[$prod->id] ?? 0);
+            $soldCount = (int) ($deliveredSold[$prod->id] ?? 0);
+
+            DB::table('products')->where('id', $prod->id)->update([
+                'stock_quantity' => $shelfStock,
+                'min_stock' => 5,
+                'sold_quantity' => $soldCount,
             ]);
         }
     }

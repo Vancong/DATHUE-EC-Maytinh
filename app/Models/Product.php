@@ -89,6 +89,16 @@ class Product extends Model
         return $this->hasMany(ProductStockImport::class);
     }
 
+    public function aiDemoDailySales(): HasMany
+    {
+        return $this->hasMany(AiDemoDailySale::class);
+    }
+
+    public function aiForecastResults(): HasMany
+    {
+        return $this->hasMany(AiForecastResult::class);
+    }
+
     public function approvedReviews(): HasMany
     {
         return $this->hasMany(Review::class)->where('status', 'approved');

@@ -54,11 +54,15 @@ Bao phủ 100% các nghiệp vụ chính:
 
 ### Lệnh Chạy Test
 ```bash
-# Chạy bộ test tính năng thương mại điện tử
-php artisan test tests/Feature/EcommerceWorkflowTest.php --compact
+# Chạy toàn bộ test suite Laravel (117 tests: Unit + Feature trên SQLite :memory:)
+php vendor/bin/phpunit
 
-# Chạy toàn bộ test suite
-php artisan test --compact
+# Chạy quy trình kiểm tra tổng hợp (PSR-12 Pint + PHPUnit)
+composer test:all
+
+# Chạy bộ test Python AI Service (13 tests trên SQLite cô lập)
+cd ai-service
+.\.venv\Scripts\pytest -v
 ```
 > [!IMPORTANT]
 > Mọi thay đổi mã nguồn logic nghiệp vụ phải đảm bảo lệnh `php artisan test --compact` trả về **100% Passed**.

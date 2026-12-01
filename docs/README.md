@@ -8,11 +8,12 @@ Tài liệu này được biên soạn nhằm chuẩn hóa toàn bộ nghiệp v
 - **Dự án:** TechStore (Website thương mại điện tử chuyên kinh doanh Laptop Gaming, PC Master, Linh kiện & Gear cao cấp).
 - **Mục tiêu kiến trúc:** Hệ thống tinh gọn, hiệu năng cao, tối ưu cho đồ án tốt nghiệp sinh viên và triển khai thực tế.
 - **Tech Stack:**
-  - **Backend Framework:** Laravel 12 (PHP 8.3+)
-  - **Database:** MySQL 8.0+
-  - **Frontend:** Blade Templates, Tailwind CSS 3+, Vanilla JavaScript, Chart.js
-  - **Asset Bundler:** Vite
-  - **Testing:** PHPUnit (Feature Tests)
+  - **Backend Framework:** Laravel 13 (PHP 8.3+)
+  - **AI Microservice:** Python 3.10+, FastAPI, XGBoost, Pandas, NumPy, Scikit-learn, SQLAlchemy
+  - **Database:** MySQL 8.0+ (và SQLite `:memory:` cho kiểm thử)
+  - **Frontend:** Blade Templates, Tailwind CSS 4+, Vanilla JavaScript, Chart.js
+  - **Asset Bundler:** Vite 8
+  - **Testing:** PHPUnit (117 tests: Unit + Feature) & Pytest (13 tests)
   - **Code Standard:** PSR-12, Laravel Pint
 
 ---
@@ -29,7 +30,12 @@ Tài liệu này được biên soạn nhằm chuẩn hóa toàn bộ nghiệp v
 | 06 | [Đánh Giá & Kiểm Duyệt](06_REVIEWS_AND_MODERATION.md) | Khách hàng đánh giá sản phẩm sau khi nhận hàng (`delivered`), Admin duyệt/từ chối đánh giá. |
 | 07 | [Dashboard & Thống Kê](07_ADMIN_DASHBOARD_AND_ANALYTICS.md) | Thống kê doanh thu theo tháng, Biểu đồ trạng thái đơn hàng, Top sản phẩm bán chạy, Cảnh báo kho. |
 | 08 | [Cơ Sở Dữ Liệu & Thực Thể](08_DATABASE_SCHEMA.md) | Chi tiết bảng, quan hệ (Relations), ràng buộc khóa ngoại (Foreign Keys) và quy tắc bảo toàn dữ liệu. |
-| 09 | [Hướng Dẫn Kiểm Thử & Lập Trình](09_TESTING_AND_DEVELOPER_GUIDE.md) | Chạy bộ test PHPUnit, Định dạng Pint, Seed dữ liệu mẫu, Hướng dẫn cho AI khi sửa đổi mã nguồn. |
+| 09 | [Hướng Dẫn Kiểm Thử & Lập Trình](09_TESTING_AND_DEVELOPER_GUIDE.md) | Chạy bộ test PHPUnit/Pytest, Định dạng Pint, Seed dữ liệu mẫu, Hướng dẫn cho AI khi sửa đổi mã nguồn. |
+| 10 | [AI Dự Báo Nhu Cầu & Nhập Kho](10_AI_DEMAND_FORECASTING.md) | Kiến trúc FastAPI + XGBoost, 22 đặc trưng nhân quả, dữ liệu đầu vào & công thức khuyến nghị nhập kho. |
+| 11 | [Đánh Giá Mô Hình AI](11_AI_MODEL_EVALUATION.md) | Chronological Split, TimeSeriesSplit, MAE/RMSE/Safe MAPE/WAPE & kết quả đối chiếu Baseline MA-7/Lag-7. |
+| 12 | [Triển Khai AI Service & Demo](12_AI_SERVICE_DEPLOYMENT.md) | Cấu hình `.env`, chạy song song Laravel + Python FastAPI, Docker Compose & kịch bản demo đồ án. |
+| 13 | [Tài Liệu API AI Service](13_AI_API_REFERENCE.md) | Chi tiết các endpoint FastAPI `/health`, `/api/v1/*`, xác thực `X-AI-Service-Token` và payload mẫu. |
+| 14 | [Đặc Tả Nghiệp Vụ AI Dự Báo](14_NGHIEP_VU_AI_DU_BAO.md) | Giải thích chuyên sâu bài toán kinh doanh, 6 quy tắc nghiệp vụ cốt lõi, ví dụ tính nhẩm thực tế & Q&A bảo vệ đồ án. |
 
 ---
 

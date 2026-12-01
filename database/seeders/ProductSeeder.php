@@ -610,6 +610,8 @@ class ProductSeeder extends Seeder
             ],
         ];
 
+        $catalogCreatedAt = now()->subDays(365);
+
         foreach ($products as $pData) {
             $specs = $pData['specs'];
             $stockHcm = $pData['stock_hcm'] ?? 10;
@@ -618,7 +620,14 @@ class ProductSeeder extends Seeder
 
             unset($pData['specs'], $pData['stock_hcm'], $pData['stock_hn'], $pData['gallery']);
 
+            $pData['stock_quantity'] = $stockHcm + $stockHn;
+            $pData['min_stock'] = 5;
+
             $product = Product::updateOrCreate(['sku' => $pData['sku']], $pData);
+            if ($product->created_at && $product->created_at->greaterThan($catalogCreatedAt)) {
+                $product->timestamps = false;
+                $product->forceFill(['created_at' => $catalogCreatedAt])->saveQuietly();
+            }
 
             // Create Specs
             ProductSpecification::where('product_id', $product->id)->delete();

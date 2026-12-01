@@ -146,4 +146,3 @@ class AdminAccountManagementTest extends TestCase
         $custResp->assertRedirect(route('admin.login'));
     }
 }
-

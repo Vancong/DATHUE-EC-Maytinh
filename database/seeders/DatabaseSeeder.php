@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
             ProductSeeder::class,
             CouponSeeder::class,
             DemoTransactionSeeder::class,
+            HistoricalOrderSeeder::class,
+            AiForecastSeeder::class,
         ]);
     }
 }
